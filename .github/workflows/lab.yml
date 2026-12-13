@@ -21,7 +21,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: mlshvichat/morning-school
           ref: refs/heads/academy-v2
@@ -53,7 +53,9 @@ jobs:
           sha = pathlib.Path('revision.txt').read_text().strip()[:10]
           for name in ('academy.css','draw.js','qrcode.js','show.js','show.css','roles.webp'):
               html = html.replace('"'+name+'?v=4"', '"'+name+'"').replace('"'+name+'"', '"'+name+'?v='+sha+'"')
+          html = html.replace('Morning School Lab</small>', f'Morning School Lab · {sha[:7]}</small>')
           page.write_text(html)
+          pathlib.Path(f'public/revision-{sha}.txt').write_text(pathlib.Path('revision.txt').read_text())
           PY
       - uses: actions/upload-pages-artifact@v3
         if: steps.revision.outputs.skip != 'true'
@@ -62,3 +64,15 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deploy
         if: steps.revision.outputs.skip != 'true'
+      - name: Verify the public Lab revision
+        if: steps.revision.outputs.skip != 'true'
+        run: |
+          sha=$(cut -c1-10 revision.txt)
+          for attempt in {1..18}; do
+            if curl -fsS --max-time 10 "https://mlshvichat.github.io/morning-school-lab/revision-$sha.txt?attempt=$attempt" | cmp -s - revision.txt; then
+              echo "Published academy-v2 at $sha" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
