@@ -60,9 +60,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         if: steps.revision.outputs.skip != 'true'
         with:
+          name: lab-${{ github.run_id }}-${{ github.run_attempt }}
           path: public
       - uses: actions/deploy-pages@v4
         id: deploy
+        with:
+          artifact_name: lab-${{ github.run_id }}-${{ github.run_attempt }}
         if: steps.revision.outputs.skip != 'true'
       - name: Verify the public Lab revision
         if: steps.revision.outputs.skip != 'true'
