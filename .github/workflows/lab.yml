@@ -16,7 +16,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 22
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -71,7 +71,7 @@ jobs:
         if: steps.revision.outputs.skip != 'true'
         run: |
           sha=$(cut -c1-10 revision.txt)
-          for attempt in {1..18}; do
+          for attempt in {1..60}; do
             if curl -fsS --max-time 10 "https://mlshvichat.github.io/morning-school-lab/revision-$sha.txt?attempt=$attempt" | cmp -s - revision.txt; then
               echo "Published academy-v2 at $sha" >> "$GITHUB_STEP_SUMMARY"
               exit 0
