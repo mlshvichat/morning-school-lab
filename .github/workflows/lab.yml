@@ -62,6 +62,13 @@ jobs:
         with:
           name: lab-${{ github.run_id }}-${{ github.run_attempt }}
           path: public
+      - name: Clear superseded Lab deployment 84dd6be
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST repos/mlshvichat/morning-school-lab/pages/deployments/84dd6beec1e368b23ddc0f3bcdcce4de590e5b5e/cancel || echo 'Previous deployment may already be finished'
+          sleep 20
       - uses: actions/deploy-pages@v4
         id: deploy
         with:
